@@ -88,6 +88,16 @@ namespace DotsStimulus.Editor.Tests
                 Assert.That(origin, Is.Not.Null);
                 Assert.That(origin.Camera.GetUniversalAdditionalCameraData().allowXRRendering, Is.True);
                 Assert.That(origin.Camera.GetComponent<TrackedPoseDriver>(), Is.Not.Null);
+                foreach (string hand in new[] { "Left", "Right" })
+                {
+                    Transform controller = origin.CameraFloorOffsetObject.transform.Find($"{hand} Controller");
+                    Assert.That(controller, Is.Not.Null);
+                    var driver = controller.GetComponent<TrackedPoseDriver>();
+                    Assert.That(driver, Is.Not.Null);
+                    Assert.That(driver.positionInput.action.bindings[0].path, Is.EqualTo($"<ViveController>{{{hand}Hand}}/devicePosition"));
+                    Assert.That(driver.rotationInput.action.bindings[0].path, Is.EqualTo($"<ViveController>{{{hand}Hand}}/deviceRotation"));
+                    Assert.That(driver.trackingStateInput.action.bindings[0].path, Is.EqualTo($"<ViveController>{{{hand}Hand}}/trackingState"));
+                }
                 Assert.That(recorder, Is.Null);
                 Assert.That(UnityEngine.Object.FindAnyObjectByType<SranipalSafeBootstrap>(), Is.Null);
                 Assert.That(UnityEngine.Object.FindAnyObjectByType<SranipalCalibrationController>(), Is.Null);

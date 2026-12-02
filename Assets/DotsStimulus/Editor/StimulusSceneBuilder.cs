@@ -57,7 +57,9 @@ namespace DotsStimulus.Editor
             origin.Camera = camera;
             origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
             origin.CameraYOffset = 0;
-            AddHeadPoseBindings(camera.gameObject);
+            AddPoseBindings(camera.gameObject, "Head", "<XRHMD>", "centerEyePosition", "centerEyeRotation");
+            AddViveController(offsetObject.transform, "Left");
+            AddViveController(offsetObject.transform, "Right");
 
             StimulusController stimulus = CreateStimulus(camera, StimulusPresentationMode.VirtualReality, false);
 
@@ -133,18 +135,25 @@ namespace DotsStimulus.Editor
             return controller;
         }
 
-        private static void AddHeadPoseBindings(GameObject cameraObject)
+        private static void AddViveController(Transform parent, string hand)
         {
-            var driver = cameraObject.AddComponent<TrackedPoseDriver>();
+            var controller = new GameObject($"{hand} Controller");
+            controller.transform.SetParent(parent, false);
+            AddPoseBindings(controller, controller.name, $"<ViveController>{{{hand}Hand}}", "devicePosition", "deviceRotation");
+        }
+
+        private static void AddPoseBindings(GameObject trackedObject, string name, string devicePath, string positionControl, string rotationControl)
+        {
+            var driver = trackedObject.AddComponent<TrackedPoseDriver>();
             driver.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
             driver.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
             driver.ignoreTrackingState = false;
-            driver.positionInput = new InputActionProperty(new InputAction("Head Position", InputActionType.PassThrough,
-                "<XRHMD>/centerEyePosition", expectedControlType: "Vector3"));
-            driver.rotationInput = new InputActionProperty(new InputAction("Head Rotation", InputActionType.PassThrough,
-                "<XRHMD>/centerEyeRotation", expectedControlType: "Quaternion"));
-            driver.trackingStateInput = new InputActionProperty(new InputAction("Head Tracking State", InputActionType.PassThrough,
-                "<XRHMD>/trackingState", expectedControlType: "Integer"));
+            driver.positionInput = new InputActionProperty(new InputAction($"{name} Position", InputActionType.PassThrough,
+                $"{devicePath}/{positionControl}", expectedControlType: "Vector3"));
+            driver.rotationInput = new InputActionProperty(new InputAction($"{name} Rotation", InputActionType.PassThrough,
+                $"{devicePath}/{rotationControl}", expectedControlType: "Quaternion"));
+            driver.trackingStateInput = new InputActionProperty(new InputAction($"{name} Tracking State", InputActionType.PassThrough,
+                $"{devicePath}/trackingState", expectedControlType: "Integer"));
         }
 
         private static void ConfigureOpenXr()
@@ -218,7 +227,8 @@ namespace DotsStimulus.Editor
         public const string VrControls =
             "VR VIEW\n" +
             "The headset controls the view. Desktop mouse movement is ignored.\n" +
-            "C realigns the stimulus to the current headset pose. P also uses the current pose when changing placement.";
+            "C realigns the stimulus to the current headset pose. P also uses the current pose when changing placement.\n" +
+            "In 3D, click the right Vive trigger to switch between Centre and Outside. Click the left trigger to toggle distance-based dot sizing.";
 
         public static void DrawQuickControls(bool virtualReality)
         {

@@ -199,11 +199,11 @@ MonoBehaviour:
     volumeShape: 0
     sphereRadius: 10
     boundaryBuffer: 1
-    boundaryMode: 2
+    boundaryMode: 1
     fadeBuffer: 2
     fadeLifetimeMin: 1
     fadeLifetimeMax: 2
-    fadeRespawnMode: 1
+    fadeRespawnMode: 0
     wrapX: 1
     wrapY: 1
     wrapZ: 1
@@ -247,11 +247,13 @@ MonoBehaviour:
   useAngularSize: 0
   diameterDegrees: 0.3528
   mirrorMatlabX: 1
+  useWorldSizeIn3D: 0
+  diameterMetres: 0.06
   fillDesktop2DViewport: 1
   centreDesktop3DOnViewer: 1
   viewerPlacement: 1
   outsideClearance: 40
-  threeDPlacementSerializationVersion: 1
+  threeDPlacementSerializationVersion: 2
   useAperture: 0
   frameDistance: 0.715
   frameOuterWidth: 0.587
@@ -387,9 +389,9 @@ Camera:
     height: 1
   near clip plane: 0.01
   far clip plane: 140
-  field of view: 22.246338
+  field of view: 24.187641
   orthographic: 0
-  orthographic size: 0.14057769
+  orthographic size: 0.15320206
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2

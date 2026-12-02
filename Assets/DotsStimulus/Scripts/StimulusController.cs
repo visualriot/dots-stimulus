@@ -47,6 +47,8 @@ namespace DotsStimulus
         public event Action<string, string> ControlEvent;
 
         private DotFieldRenderer display;
+        private InputAction rightTrigger;
+        private InputAction leftTrigger;
         private double previousTime;
         private bool firstFrame = true;
 
@@ -116,6 +118,16 @@ namespace DotsStimulus
                 {
                     paused = !paused;
                     Emit("pause", paused ? "paused" : "resumed");
+                }
+            }
+
+            if (presentationMode == StimulusPresentationMode.VirtualReality && !Simulation.Settings.dimension2D)
+            {
+                if (rightTrigger?.WasPressedThisFrame() == true) ToggleViewerPlacement();
+                if (leftTrigger?.WasPressedThisFrame() == true)
+                {
+                    display.useWorldSizeIn3D = !display.useWorldSizeIn3D;
+                    Emit("world_size_in_3d", display.useWorldSizeIn3D ? "enabled" : "disabled");
                 }
             }
 
@@ -221,7 +233,24 @@ namespace DotsStimulus
             if (Simulation != null) Emit("application_focus", hasFocus ? "gained" : "lost");
         }
 
-        private void OnEnable() => previousTime = Time.realtimeSinceStartupAsDouble;
+        private void OnEnable()
+        {
+            previousTime = Time.realtimeSinceStartupAsDouble;
+            if (presentationMode != StimulusPresentationMode.VirtualReality) return;
+
+            rightTrigger = new InputAction("Toggle Viewer Placement", InputActionType.Button, "<ViveController>{RightHand}/triggerPressed");
+            leftTrigger = new InputAction("Toggle 3D World Size", InputActionType.Button, "<ViveController>{LeftHand}/triggerPressed");
+            rightTrigger.Enable();
+            leftTrigger.Enable();
+        }
+
+        private void OnDisable()
+        {
+            rightTrigger?.Dispose();
+            leftTrigger?.Dispose();
+            rightTrigger = null;
+            leftTrigger = null;
+        }
 
         private void OnValidate()
         {
