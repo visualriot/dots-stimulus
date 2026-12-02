@@ -227,13 +227,19 @@ namespace DotsStimulus.Editor
         public const string VrControls =
             "VR VIEW\n" +
             "The headset controls the view. Desktop mouse movement is ignored.\n" +
-            "C realigns the stimulus to the current headset pose. P also uses the current pose when changing placement.\n" +
-            "In 3D, click the right Vive trigger to switch between Centre and Outside. Click the left trigger to toggle distance-based dot sizing.";
+            "C realigns the stimulus to the current headset pose. P also uses the current pose when changing placement.";
+
+        public const string VrControllerControls =
+            "In VR 3D Play mode, click a Vive controller trigger to toggle once.\n" +
+            "Right trigger switches between Centre (inside) and Outside using your current headset pose.\n" +
+            "Left trigger toggles Use World Size In 3D. On gives natural perspective, so distant dots look smaller. Off gives all dots the same apparent size.";
 
         public static void DrawQuickControls(bool virtualReality)
         {
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Quick controls", EditorStyles.boldLabel);
+            if (virtualReality)
+                EditorGUILayout.HelpBox("VIVE CONTROLLER CONTROLS\n" + VrControllerControls, MessageType.Info);
             EditorGUILayout.HelpBox(SharedControls, MessageType.Info);
             EditorGUILayout.HelpBox(virtualReality ? VrControls : DesktopControls, MessageType.None);
         }
@@ -288,6 +294,9 @@ namespace DotsStimulus.Editor
             "TOPOLOGICAL NEIGHBOURS\nEach dot follows its nearest K dots. K includes the dot itself.\n\n" +
             "SEEDS\nRandomize Seed gives a different run each time. Turn it off and choose a Seed to repeat the same Unity run.\n\n" +
             "Up/Down steps through the preset radius or K values and restarts the dots.");
+
+        [MenuItem(Root + "VR Controller Controls", false, 107)]
+        public static void VrControllerControls() => Show("VR Controller Controls", StimulusHelpText.VrControllerControls);
 
         [MenuItem(Root + "Open Full README", false, 120)]
         public static void OpenReadme()
